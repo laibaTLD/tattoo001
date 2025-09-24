@@ -51,6 +51,10 @@ interface BusinessOverviewSectionProps {
     primaryColor: string;
     secondaryColor: string;
   };
+  metrics?: Array<{
+    label: string;
+    value: string;
+  }>;
 }
 
 export default function BusinessOverviewSection({
@@ -58,6 +62,7 @@ export default function BusinessOverviewSection({
   contact,
   businessData,
   theme,
+  metrics,
 }: BusinessOverviewSectionProps) {
   const { ref: contentRef, visibleItems: contentVisible } =
     useStaggeredAnimation(content.length, 200);
@@ -67,84 +72,141 @@ export default function BusinessOverviewSection({
     useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
   const { ref: contactRef, isVisible: contactVisible } =
     useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
+  
+  // Metrics (fallback to business data if none provided)
+  const metricsData = ((): Array<{ label: string; value: string }> => {
+    if (metrics && metrics.length > 0) return metrics.slice(0, 6);
+    const openDays = businessData?.hours?.schedule?.filter((d) => (d.periods?.length || 0) > 0).length || 0;
+    const city = businessData?.address?.city || "";
+    const phone = businessData?.phone || "";
+    const email = businessData?.email || "";
+    const items: Array<{ label: string; value: string }> = [];
+    if (openDays > 0) items.push({ label: "Open Days", value: `${openDays}/7` });
+    if (city) items.push({ label: "City", value: city });
+    if (phone) items.push({ label: "Phone", value: phone });
+    if (email) items.push({ label: "Email", value: email });
+    if (items.length === 0) {
+      items.push(
+        { label: "Status", value: "Available" },
+        { label: "Contact", value: "Reach Out" },
+        { label: "Location", value: "Nearby" }
+      );
+    }
+    return items.slice(0, 4);
+  })();
   return (
     <section
       id="business-overview"
       className="py-20 relative"
-      style={{
-        background: theme
-          ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-          : "#f9fafb",
-      }}
+      style={{ background: 'var(--color-primary-dark)' }}
     >
-      {/* Background decoration with floating animation */}
-      <div
-        className="absolute top-0 left-0 w-96 h-96 opacity-8 rounded-full blur-3xl animate-pulse"
+      {/* Theme-consistent animated background */}
+      <div className="bg-animated-hero"></div>
+      <div className="absolute inset-0 hero-overlay"></div>
+
+      <div className="relative md:max-w-[70vw] w-full mx-auto px-4 sm:px-6 relative z-10">
+        {/* Metrics Ribbon */}
+        <div className="relative z-10 mx-auto mb-12">
+          <div
+            className="relative overflow-hidden rounded-3xl shadow-xl border"
         style={{
-          background: theme
-            ? `linear-gradient(135deg, ${theme.secondaryColor}, ${theme.primaryColor})`
-            : "#666",
-          animationDuration: "5s",
-        }}
-      ></div>
-      <div
-        className="absolute bottom-0 right-0 w-80 h-80 opacity-5 rounded-full blur-2xl animate-bounce"
-        style={{
-          background: theme
-            ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-            : "#000",
-          animationDuration: "7s",
-        }}
-      ></div>
-
-      <div className="md:max-w-[70vw] w-full mx-auto px-4 sm:px-6 relative ">
-        <div className="grid grid-cols-1 lg:grid-cols-3 md:gap-16">
-          {/* Left side - Business Overview Content */}
-          <div ref={contentRef} className="space-y-16 col-span-2 ">
-            {content.map((item, index) => (
-              <div
-                key={index}
-                className={`space-y-8 transition-all duration-700 ${
-                  contentVisible.includes(index)
-                    ? "opacity-100 translate-x-0"
-                    : "opacity-0 -translate-x-8"
-                }`}
-              >
-                <div>
-                  <h2 className="section-title text-gray-50 mb-6 hover:scale-105 transition-transform duration-300">
-                    {item.heading}
-                  </h2>
-
-                  <p className="text-lg text-gray-50 mb-8 leading-relaxed">
-                    {item.description}
-                  </p>
-
-                  {item.ctaButton && (
-                    <a
-                      href={item.ctaButton.href}
-                      className="inline-block px-8 py-4 rounded-xl font-semibold text-white transition-all duration-300 shadow-lg hover:shadow-xl hover:transform hover:-translate-y-1 hover:scale-105 bg-black/70 shadow-black/30 shadow-md group"
-                    >
-                      <span className="group-hover:animate-pulse">
-                        {item.ctaButton.label}
-                      </span>
-                    </a>
+              background: 'color-mix(in srgb, var(--color-white) 6%, transparent)',
+              borderColor: 'color-mix(in srgb, var(--color-white) 14%, transparent)'
+            }}
+            aria-label="Business metrics"
+            role="region"
+          >
+            {/* Glow sweep */}
+            <div
+              className="pointer-events-none absolute -inset-[1px] rounded-3xl opacity-25"
+              style={{ background: 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 75%, var(--hero-accent-emerald)))', filter: 'blur(14px)' }}
+            />
+            <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+              {metricsData.map((m, idx) => (
+                <div key={`${m.label}-${idx}`} className="flex items-center gap-4 px-6 py-6">
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-full flex-shrink-0"
+                    style={{ background: 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 65%, var(--hero-accent-emerald)))', boxShadow: '0 0 12px color-mix(in srgb, var(--hero-accent-emerald) 50%, transparent)' }}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xl sm:text-2xl font-extrabold truncate" style={{ color: 'var(--color-white)' }}>{m.value}</div>
+                    <div className="text-sm text-white/70 truncate">{m.label}</div>
+                  </div>
+                  {idx < metricsData.length - 1 && (
+                    <div
+                      className="hidden lg:flex ml-auto h-10 w-px"
+                      style={{ background: 'linear-gradient(180deg, transparent, color-mix(in srgb, var(--hero-accent-emerald) 55%, transparent), transparent)' }}
+                      aria-hidden="true"
+                    />
                   )}
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 md:gap-16">
+          {/* Left side - Service Process Timeline (sticky) */}
+          <div ref={contentRef} className="col-span-2 sticky top-5 self-start">
+            <ol className="relative grid gap-10 sm:gap-12 lg:gap-14"
+              style={{
+                gridTemplateColumns: '1fr',
+              }}
+              aria-label="Service process timeline"
+            >
+              {/* connector line (vertical on small) */}
+              <div className="absolute left-4 top-0 bottom-0 hidden sm:block" aria-hidden="true"
+                style={{ background: 'linear-gradient(180deg, transparent, color-mix(in srgb, var(--hero-accent-emerald) 55%, transparent), transparent)', width: '2px' }}
+              />
+              {content.map((item, index) => (
+                <li key={index} className={`relative transition-all duration-700 ${contentVisible.includes(index) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+                  {/* node */}
+                  <div className="absolute left-4 -translate-x-1/2 -top-1 sm:top-2 h-3 w-3 rounded-full"
+                    style={{ background: 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 65%, var(--hero-accent-emerald)))', boxShadow: '0 0 14px color-mix(in srgb, var(--hero-accent-emerald) 55%, transparent)' }}
+                    aria-hidden="true"
+                  />
+                  {/* card */}
+                  <div className="ml-10 sm:ml-14 relative overflow-hidden rounded-3xl shadow-xl border p-6 sm:p-7">
+                    <div className="pointer-events-none absolute -inset-[1px] rounded-3xl opacity-20"
+                      style={{ background: 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 75%, var(--hero-accent-emerald)))', filter: 'blur(12px)' }}
+                    />
+                    <div className="relative">
+                      <h3 className="hero-gothic-title font-pirata text-[color:var(--color-white)] text-2xl md:text-3xl mb-3">
+                        {item.heading}
+                      </h3>
+                      <p className="text-base sm:text-lg" style={{ color: 'color-mix(in srgb, var(--color-white) 80%, transparent)' }}>
+                        {item.description}
+                      </p>
+                      {item.ctaButton && (
+                        <a
+                          href={item.ctaButton.href}
+                          className="mt-5 inline-block px-6 py-2.5 rounded-full font-semibold text-base transition-all duration-500 hero-cta-button shadow-lg hover:shadow-xl hover:scale-105 hover:-translate-y-0.5 group focus:outline-none"
+                        >
+                          <span className="group-hover:animate-pulse">{item.ctaButton.label}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
 
           {/* Right side - Contact Form and Map */}
-          <div className="sticky top-5 self-start space-y-8">
+          <div className="sticky top-5 space-y-8">
             {/* Map */}
             {contact?.showMap && businessData?.coordinates && (
               <div
                 ref={mapRef}
-                className={`bg-gray-100 rounded-2xl overflow-hidden h-64 transition-all duration-1000 hover:shadow-2xl ${
+                className={`rounded-2xl overflow-hidden h-64 transition-all duration-1000 hover:shadow-2xl backdrop-blur-sm border ${
                   mapVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-8"
                 }`}
+                style={{
+                  background: 'color-mix(in srgb, var(--color-white) 6%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--color-white) 14%, transparent)'
+                }}
               >
                 <Map
                   latitude={businessData.coordinates.latitude}
@@ -159,13 +221,17 @@ export default function BusinessOverviewSection({
             {/* Contact Form */}
             <div
               ref={formRef}
-              className={`bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 transition-all duration-1000 hover:bg-white/90 hover:shadow-2xl ${
+              className={`backdrop-blur-sm rounded-2xl p-8 shadow-lg border transition-all duration-1000 hover:shadow-2xl ${
                 formVisible
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-8"
               }`}
+              style={{
+                background: 'color-mix(in srgb, var(--color-white) 8%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--color-white) 14%, transparent)'
+              }}
             >
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">
+              <h3 className="text-2xl font-bold mb-6" style={{ color: 'var(--color-white)' }}>
                 Get In Touch
               </h3>
               <form className="space-y-6">
@@ -173,7 +239,8 @@ export default function BusinessOverviewSection({
                   <div>
                     <label
                       htmlFor="firstName"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium mb-2"
+                      style={{ color: 'color-mix(in srgb, var(--color-white) 85%, transparent)' }}
                     >
                       First Name
                     </label>
@@ -181,14 +248,19 @@ export default function BusinessOverviewSection({
                       type="text"
                       id="firstName"
                       name="firstName"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                      className="w-full px-4 py-3 rounded-lg bg-transparent"
+                      style={{
+                        color: 'var(--color-white)',
+                        border: '1px solid color-mix(in srgb, var(--color-white) 20%, transparent)'
+                      }}
                       placeholder="John"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="lastName"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium mb-2"
+                      style={{ color: 'color-mix(in srgb, var(--color-white) 85%, transparent)' }}
                     >
                       Last Name
                     </label>
@@ -196,7 +268,11 @@ export default function BusinessOverviewSection({
                       type="text"
                       id="lastName"
                       name="lastName"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                      className="w-full px-4 py-3 rounded-lg bg-transparent"
+                      style={{
+                        color: 'var(--color-white)',
+                        border: '1px solid color-mix(in srgb, var(--color-white) 20%, transparent)'
+                      }}
                       placeholder="Doe"
                     />
                   </div>
@@ -205,7 +281,8 @@ export default function BusinessOverviewSection({
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-sm font-medium text-gray-700 mb-2"
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: 'color-mix(in srgb, var(--color-white) 85%, transparent)' }}
                   >
                     Email
                   </label>
@@ -213,7 +290,11 @@ export default function BusinessOverviewSection({
                     type="email"
                     id="email"
                     name="email"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                    className="w-full px-4 py-3 rounded-lg bg-transparent"
+                    style={{
+                      color: 'var(--color-white)',
+                      border: '1px solid color-mix(in srgb, var(--color-white) 20%, transparent)'
+                    }}
                     placeholder="john@example.com"
                   />
                 </div>
@@ -221,7 +302,8 @@ export default function BusinessOverviewSection({
                 <div>
                   <label
                     htmlFor="phone"
-                    className="block text-sm font-medium text-gray-700 mb-2"
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: 'color-mix(in srgb, var(--color-white) 85%, transparent)' }}
                   >
                     Phone
                   </label>
@@ -229,7 +311,11 @@ export default function BusinessOverviewSection({
                     type="tel"
                     id="phone"
                     name="phone"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                    className="w-full px-4 py-3 rounded-lg bg-transparent"
+                    style={{
+                      color: 'var(--color-white)',
+                      border: '1px solid color-mix(in srgb, var(--color-white) 20%, transparent)'
+                    }}
                     placeholder="(555) 123-4567"
                   />
                 </div>
@@ -237,7 +323,8 @@ export default function BusinessOverviewSection({
                 <div>
                   <label
                     htmlFor="message"
-                    className="block text-sm font-medium text-gray-700 mb-2"
+                    className="block text-sm font-medium mb-2"
+                    style={{ color: 'color-mix(in srgb, var(--color-white) 85%, transparent)' }}
                   >
                     Message
                   </label>
@@ -245,19 +332,18 @@ export default function BusinessOverviewSection({
                     id="message"
                     name="message"
                     rows={4}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                    className="w-full px-4 py-3 rounded-lg bg-transparent"
+                    style={{
+                      color: 'var(--color-white)',
+                      border: '1px solid color-mix(in srgb, var(--color-white) 20%, transparent)'
+                    }}
                     placeholder="Tell us about your project..."
                   ></textarea>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full px-8 py-4 rounded-xl font-semibold text-white transition-all duration-300 shadow-lg hover:shadow-xl hover:transform hover:-translate-y-1"
-                  style={{
-                    background: theme
-                      ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-                      : "#000",
-                  }}
+                  className="w-full px-8 py-3 rounded-full font-semibold text-lg transition-all duration-500 hero-cta-button shadow-lg hover:shadow-xl hover:scale-105 hover:-translate-y-1"
                 >
                   Send Message
                 </button>
@@ -268,17 +354,21 @@ export default function BusinessOverviewSection({
             {businessData && (
               <div
                 ref={contactRef}
-                className={`rounded-2xl p-8 text-white shadow-lg transition-all duration-1000 hover:shadow-2xl ${
+                className={`sticky top-5 rounded-2xl p-8 text-white shadow-lg transition-all duration-1000 hover:shadow-2xl backdrop-blur-sm border ${
                   contactVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-8"
                 }`}
                 style={{
-                  background: theme
-                    ? `linear-gradient(135deg, ${theme.secondaryColor},  ${theme.primaryColor})`
-                    : "linear-gradient(135deg, #000, #666)",
+                  background: 'color-mix(in srgb, var(--color-white) 8%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--color-white) 14%, transparent)'
                 }}
               >
+                {/* glow sweep accent */}
+                <div className="pointer-events-none absolute -inset-[1px] rounded-2xl opacity-20"
+                  style={{ background: 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 75%, var(--hero-accent-emerald)))', filter: 'blur(12px)' }}
+                  aria-hidden="true"
+                />
                 <h3 className="text-2xl font-bold text-white mb-6">
                   Contact Information
                 </h3>

@@ -1,3 +1,7 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+
 interface TestimonialsSectionProps {
   title: string;
   description: string;
@@ -15,67 +19,150 @@ interface Testimonial {
   company: string;
 }
 
-export default function TestimonialsSection({ title, description, testimonials, theme }: TestimonialsSectionProps) {
+export default function TestimonialsSection({ title, description, testimonials }: TestimonialsSectionProps) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const next = () => setIndex((i) => (i + 1) % Math.max(testimonials.length, 1));
+  const prev = () => setIndex((i) => (i - 1 + testimonials.length) % Math.max(testimonials.length, 1));
+
+  useEffect(() => {
+    if (paused) {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      return;
+    }
+    intervalRef.current = setInterval(next, 5000);
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [paused, testimonials.length]);
+
+  const t = testimonials[index] || { name: '', role: '', text: '', company: '' };
+
   return (
-    <section id="testimonials" className="py-12 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden" style={{
-      background: theme ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})` : 'linear-gradient(135deg, #000, #666)'
-    }}>
-      {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-72 h-72 bg-white opacity-5 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-white opacity-3 rounded-full blur-3xl"></div>
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="text-center mb-8 sm:mb-12 md:mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-white mb-4 sm:mb-6">
-            {title}
+    <section id="testimonials" className="relative py-20 sm:py-24 md:py-28 overflow-hidden" style={{ background: 'var(--color-primary-dark)' }}>
+      {/* Use same animated background as Hero */}
+      <div className="bg-animated-hero"></div>
+      <div className="absolute inset-0 hero-overlay"></div>
+
+      {/* Subtle glow orbs (green/blue accents) */}
+      <div className="pointer-events-none absolute -top-24 left-10 w-80 h-80 rounded-full blur-3xl opacity-25"
+        style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--hero-accent-emerald) 60%, transparent), transparent)' }} />
+      <div className="pointer-events-none absolute -bottom-24 right-10 w-80 h-80 rounded-full blur-3xl opacity-20"
+        style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--color-secondary) 60%, transparent), transparent)' }} />
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Heading */}
+        <div className="text-center mb-10 md:mb-14">
+          <h2 className="hero-title hero-title-xl hero-gothic-title font-pirata uppercase animate-text-glow tracking-tight"
+            style={{ color: 'var(--color-white)' }}
+          >
+            TESTIMONIALS
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-white/80 max-w-3xl mx-auto">
+          <div className="mx-auto mt-3 h-[3px] w-28 rounded-full"
+            style={{ background: 'linear-gradient(90deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 85%, var(--hero-accent-emerald)))' }}
+          />
+          <p className="mt-5 text-base sm:text-lg md:text-xl max-w-3xl mx-auto"
+            style={{ color: 'color-mix(in srgb, var(--color-white) 80%, transparent)' }}
+          >
             {description}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {testimonials.map((testimonial, index) => (
-            <div
-              key={index}
-              className="bg-white/95 backdrop-blur-sm p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:bg-white border border-white/20"
+        {/* Centered Card Carousel */}
+        <div className="relative flex items-center justify-center select-none"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {/* Left arrow */}
+          <button
+            onClick={prev}
+            className="absolute left-0 sm:left-4 md:left-8 h-10 w-10 rounded-full shadow-md hover:scale-105 transition"
+            style={{
+              background: 'linear-gradient(135deg, color-mix(in srgb, var(--hero-accent-emerald) 35%, transparent), color-mix(in srgb, var(--color-secondary) 45%, transparent))',
+              border: '1px solid color-mix(in srgb, var(--color-white) 16%, transparent)',
+              color: 'var(--color-white)'
+            }}
+            aria-label="Previous"
+          >
+            ‹
+          </button>
+
+          {/* Card */}
+          <div className="relative w-full sm:w-[560px] md:w-[680px] rounded-3xl overflow-hidden"
+            style={{
+              background: 'color-mix(in srgb, var(--color-white) 6%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--hero-accent-emerald) 30%, color-mix(in srgb, var(--color-white) 10%, transparent))',
+              boxShadow: '0 10px 40px color-mix(in srgb, var(--color-black) 45%, transparent)'
+            }}
+          >
+            {/* Glowing border sweep */}
+            <div className="absolute -inset-[1px] rounded-3xl opacity-30 pointer-events-none"
+              style={{ background: 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 75%, var(--hero-accent-emerald)))', filter: 'blur(10px)' }}
+            />
+
+            {/* Quote icon */}
+            <div className="absolute top-5 left-5 h-10 w-10 rounded-xl flex items-center justify-center"
+              style={{ background: 'color-mix(in srgb, var(--hero-accent-emerald) 25%, transparent)' }}
             >
-              <div className="flex items-start mb-6">
-                <div className="flex-shrink-0">
-                  <div 
-                    className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg text-gray-50 bg-black`}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style={{ color: 'var(--hero-accent-emerald)' }}>
+                <path d="M7 7h4v10H5V9a2 2 0 012-2zm10 0h4v10h-6V9a2 2 0 012-2z" fill="currentColor" />
+              </svg>
+            </div>
+
+            {/* Content */}
+            <div className="relative z-10 px-6 sm:px-10 pt-14 pb-10 text-center">
+              <p className="text-base sm:text-lg leading-relaxed" style={{ color: 'var(--color-white)' }}>
+                {t.text}
+              </p>
+
+              {/* Profile */}
+              <div className="mt-8 flex flex-col items-center">
+                <div className="relative h-16 w-16 rounded-full overflow-hidden"
+                  style={{ boxShadow: '0 0 0 3px color-mix(in srgb, var(--hero-accent-emerald) 50%, transparent), 0 0 24px color-mix(in srgb, var(--hero-accent-emerald) 30%, transparent)' }}
+                >
+                  {/* No profile image in data; use gradient placeholder with initial */}
+                  <div className="absolute inset-0 rounded-full flex items-center justify-center"
+                    style={{ background: 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 70%, var(--hero-accent-emerald)))', color: 'var(--color-white)' }}
                   >
-                    {testimonial.name.charAt(0)}
+                    <span className="font-semibold text-lg">{t.name?.charAt(0) || 'A'}</span>
                   </div>
                 </div>
-                <div className="ml-4">
-                  <h4 className="font-semibold text-gray-900">{testimonial.name}</h4>
-                  <p className="text-sm text-gray-600">{testimonial.role}</p>
-                  <p className="text-sm font-medium" style={{
-                    color: theme?.primaryColor || '#000'
-                  }}>
-                    {testimonial.company}
-                  </p>
+                <div className="mt-3 tracking-wide text-xs font-semibold uppercase" style={{ color: 'var(--color-white)' }}>
+                  {t.name}
+                  </div>
+                </div>
                 </div>
               </div>
               
-              <blockquote className="text-gray-700 italic leading-relaxed">
-                &ldquo;{testimonial.text}&rdquo;
-              </blockquote>
-              
-              <div className="flex mt-4">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <svg
-                    key={i}
-                    className="w-5 h-5 fill-current"
-                    style={{ color: theme?.primaryColor || '#000' }}
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
+          {/* Right arrow */}
+          <button
+            onClick={next}
+            className="absolute right-0 sm:right-4 md:right-8 h-10 w-10 rounded-full shadow-md hover:scale-105 transition"
+            style={{
+              background: 'linear-gradient(135deg, color-mix(in srgb, var(--hero-accent-emerald) 35%, transparent), color-mix(in srgb, var(--color-secondary) 45%, transparent))',
+              border: '1px solid color-mix(in srgb, var(--color-white) 16%, transparent)',
+              color: 'var(--color-white)'
+            }}
+            aria-label="Next"
+          >
+            ›
+          </button>
               </div>
-            </div>
+
+        {/* Dots */}
+        <div className="mt-6 flex items-center justify-center gap-2">
+          {testimonials.map((_, i) => (
+            <button key={i} onClick={() => setIndex(i)} className="h-2 w-2 rounded-full" aria-label={`Go to testimonial ${i + 1}`}
+              style={{ background: i === index ? 'linear-gradient(135deg, var(--hero-accent-emerald), color-mix(in srgb, var(--color-secondary) 75%, var(--hero-accent-emerald)))' : 'color-mix(in srgb, var(--color-white) 25%, transparent)' }}
+            />
           ))}
         </div>
       </div>

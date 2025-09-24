@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import React, { useRef, useState } from "react";
 import {
   useScrollAnimation,
   useStaggeredAnimation,
@@ -39,230 +40,182 @@ export default function AboutSection({
   );
   const { ref: imageRef, isVisible: imageVisible } =
     useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
+
+  // 3D tilt for the visual block (mirrors Hero)
+  const illustrationRef = useRef<HTMLDivElement>(null);
+  const [tiltRotation, setTiltRotation] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+  const handleMouseMove: React.MouseEventHandler<HTMLDivElement> = (event) => {
+    const element = illustrationRef.current;
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    const offsetX = event.clientX - rect.left;
+    const offsetY = event.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateY = ((offsetX - centerX) / centerX) * 8;
+    const rotateX = -((offsetY - centerY) / centerY) * 8;
+    setTiltRotation({ rx: rotateX, ry: rotateY });
+  };
+  const handleMouseLeave = () => setTiltRotation({ rx: 0, ry: 0 });
   return (
     <section
       id="about"
       className="py-12 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden min-h-screen xl:h-screen"
-      style={{
-        background: theme
-          ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-          : "#f9fafb",
-      }}
+      style={{ background: 'var(--color-primary-dark)' }}
     >
-      {/* Background decoration with floating animation */}
+      {/* Hero-style animated background */}
+      <div className="bg-animated-hero"></div>
+      <div className="absolute inset-0 hero-overlay"></div>
+
+      {/* Abstract flowing shapes and effects (aligned with Hero) */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="abstract-shape abstract-shape-1" />
+        <div className="abstract-shape abstract-shape-2" />
+        <div className="abstract-shape abstract-shape-3" />
+        {/* Large soft gradient orbs */}
+        <div className="absolute -top-24 -left-24 w-[42rem] h-[42rem] rounded-full opacity-25 blur-3xl bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-secondary)]" />
+        <div className="absolute -bottom-32 -right-28 w-[38rem] h-[38rem] rounded-full opacity-15 blur-3xl bg-gradient-to-tr from-[var(--color-secondary)] to-[var(--color-accent)]" />
+        {/* Radial vignette */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--color-white) 10%, transparent) 0%, transparent 60%)',
+          }}
+        />
+        {/* Subtle grid */}
+        <div
+          className="absolute inset-0 opacity-[0.08] [background-size:36px_36px] [mask-image:radial-gradient(circle_at_center,black_60%,transparent_100%)]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, color-mix(in srgb, var(--color-white) 20%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--color-white) 20%, transparent) 1px, transparent 1px)'
+          }}
+        />
+        {/* Floating particles */}
+        {Array.from({ length: 12 }).map((_, i) => (
+          <span
+            key={i}
+            className="absolute w-1.5 h-1.5 rounded-full animate-ping"
+      style={{
+              top: `${(i * 41) % 100}%`,
+              left: `${(i * 57) % 100}%`,
+              animationDuration: `${2 + (i % 5)}s`,
+              animationDelay: `${(i % 7) * 0.2}s`,
+              background: 'color-mix(in srgb, var(--color-white) 28%, transparent)'
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Background decoration with floating animation (theme colors) */}
       <div
-        className="absolute top-0 right-0 w-96 h-96 opacity-10 rounded-full blur-3xl animate-pulse"
+        className="absolute top-0 right-0 w-96 h-96 opacity-20 rounded-full blur-3xl animate-pulse"
         style={{
-          background: theme
-            ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-            : "#000",
-          animationDuration: "4s",
+          background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))',
+          animationDuration: '4s',
         }}
-      ></div>
+      />
       <div
-        className="absolute bottom-0 left-0 w-64 h-64 opacity-5 rounded-full blur-2xl animate-bounce"
+        className="absolute bottom-0 left-0 w-64 h-64 opacity-15 rounded-full blur-2xl animate-bounce"
         style={{
-          background: theme
-            ? `linear-gradient(135deg, ${theme.secondaryColor}, ${theme.primaryColor})`
-            : "#666",
-          animationDuration: "6s",
+          background: 'linear-gradient(135deg, var(--color-secondary), var(--color-primary))',
+          animationDuration: '6s',
         }}
-      ></div>
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          {/* Left: Founder portrait with halo and signature */}
+          <div ref={imageRef} className={`lg:col-span-5 ${imageVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'} transition-all duration-700`}>
+            <div className="relative w-full max-w-xl mx-auto">
+              {/* Gradient halo layers */}
+              <div className="absolute -inset-6 rounded-[36px] opacity-40 blur-3xl bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-secondary)]" />
+              <div
+                className="absolute -inset-12 rounded-full border animate-spin-slow"
+                style={{
+                  borderColor: 'color-mix(in srgb, var(--color-white) 10%, transparent)',
+                  background:
+                    'conic-gradient(from 180deg, transparent, color-mix(in srgb, var(--color-white) 12%, transparent), transparent)'
+                }}
+              />
+
+              <div
+                ref={illustrationRef}
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+                className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-2xl will-change-transform"
+                style={{
+                  transform: `perspective(1200px) rotateX(${tiltRotation.rx}deg) rotateY(${tiltRotation.ry}deg)`,
+                  transition: 'transform 220ms ease-out',
+                }}
+              >
+                {image ? (
+                  <Image src={image} alt="Founder" width={800} height={1000} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)]" />
+                )}
+                <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 60% at 50% 30%, color-mix(in srgb, var(--color-black) 10%, transparent), transparent)' }} />
+              </div>
+
+              {/* Signature overlay */}
+              <div className="absolute -bottom-6 right-4 px-4 py-2 rounded-full backdrop-blur-md"
+                style={{
+                  background: 'color-mix(in srgb, var(--color-white) 10%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--color-white) 18%, transparent)'
+                }}
+              >
+                <span className="font-pirata text-xl" style={{ color: 'var(--color-white)' }}>— Founder</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Narrative */}
+          <div className="lg:col-span-7">
             <h2
               ref={titleRef}
-              className={`text-center mb-5 md:mb-10 text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-gray-50 mb-4 sm:mb-6 transition-all duration-1000 ${
-                titleVisible
-                  ? "opacity-100 translate-x-0"
-                  : "opacity-0 -translate-x-8"
+              className={`mb-4 hero-title hero-title-xl hero-gothic-title font-pirata transition-all duration-700 ${
+                titleVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
               }`}
+              style={{ color: 'var(--color-white)' }}
             >
               {title}
             </h2>
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
 
-            <p
-              ref={descRef}
-              className={`text-base sm:text-lg md:text-xl text-gray-50 mb-6 sm:mb-8 leading-relaxed transition-all duration-1000 delay-300 ${
-                descVisible
-                  ? "opacity-100 translate-x-0"
-                  : "opacity-0 -translate-x-8"
-              }`}
+            {/* Pull-quote */}
+            <blockquote ref={descRef} className={`relative mb-6 pl-6 border-l-2 transition-all duration-700 ${descVisible ? 'opacity-100' : 'opacity-0'}`}
+              style={{ borderColor: 'color-mix(in srgb, var(--color-white) 25%, transparent)' }}
             >
-              {description}
-            </p>
+              <span className="absolute -left-3 -top-2 text-5xl" style={{ color: 'color-mix(in srgb, var(--color-white) 18%, transparent)' }}>"</span>
+              <p className="text-lg sm:text-xl" style={{ color: 'color-mix(in srgb, var(--color-white) 88%, transparent)' }}>{description}</p>
+            </blockquote>
 
             {features && features.length > 0 && (
-              <div ref={featuresRef} className="grid grid-cols-1 gap-4 mb-8">
+              <ul ref={featuresRef} className="grid sm:grid-cols-2 gap-3">
                 {features.map((feature, index) => (
-                  <div
+                  <li
                     key={index}
-                    className={`group flex items-start space-x-4 p-4 rounded-xl bg-white/70 shadow-2xl shadow-black/30 transition-all duration-500 hover:bg-white/80 hover:scale-105 hover:-translate-y-1 ${
-                      visibleItems.includes(index)
-                        ? "opacity-100 translate-x-0"
-                        : "opacity-0 -translate-x-8"
+                    className={`group flex items-center gap-3 p-3 rounded-xl transition-all duration-300 ${
+                      visibleItems.includes(index) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
                     }`}
-                  >
-                    <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-125 group-hover:rotate-12 transition-all duration-300"
                       style={{
-                        background: theme
-                          ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-                          : "#000",
-                      }}
+                      background: 'color-mix(in srgb, var(--color-white) 6%, transparent)',
+                      border: '1px solid color-mix(in srgb, var(--color-white) 12%, transparent)'
+                    }}
+                  >
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
+                      style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))' }}
                     >
-                      <svg
-                        className="w-4 h-4 text-white group-hover:animate-pulse"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                          clipRule="evenodd"
-                        />
+                      <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" style={{ color: 'var(--color-white)' }}>
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
-                    </div>
-                    <span className="text-gray-700 font-medium group-hover:text-gray-900 transition-colors">
-                      {feature}
                     </span>
-                  </div>
+                    <span className="text-sm sm:text-base" style={{ color: 'color-mix(in srgb, var(--color-white) 92%, transparent)' }}>{feature}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
 
-            {ctaButton && (
-              <a
-                href={ctaButton.href}
-                className="inline-block px-8 py-4 rounded-xl font-semibold text-white transition-all duration-300 shadow-lg hover:shadow-xl hover:transform hover:-translate-y-1 bg-black/70 shadow-black/30 shadow-md"
-              >
-                {ctaButton.label}
-              </a>
-            )}
-          </div>
-
-          <div
-            ref={imageRef}
-            className={`relative transition-all duration-1000 delay-500 w-full h-full ${
-              imageVisible
-                ? "opacity-100 translate-x-0 scale-100"
-                : "opacity-0 translate-x-8 scale-95"
-            }`}
-          >
-            {/* Modern visual element with floating cards */}
-            <div className="relative w-full h-full">
-              {image ? (
-                <div className="aspect-square rounded-3xl w-full h-full overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-105">
-                  <Image
-                    src={image}
-                    alt="About us"
-                    width={600}
-                    height={600}
-                    className="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                </div>
-              ) : (
-                <div
-                  className="aspect-square rounded-3xl flex items-center justify-center relative overflow-hidden hover:scale-105 transition-all duration-500"
-                  style={{
-                    background: theme
-                      ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-                      : "linear-gradient(135deg, #000, #666)",
-                  }}
-                >
-                  {/* Floating elements with animations */}
-                  <div
-                    className="absolute top-4 left-4 w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center animate-bounce"
-                    style={{ animationDuration: "3s", animationDelay: "0s" }}
-                  >
-                    <svg
-                      className="w-8 h-8 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                      />
-                    </svg>
-                  </div>
-
-                  <div
-                    className="absolute top-4 right-4 w-12 h-12 bg-white/15 backdrop-blur-sm rounded-xl flex items-center justify-center animate-pulse"
-                    style={{ animationDuration: "2s" }}
-                  >
-                    <svg
-                      className="w-6 h-6 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
-                  </div>
-
-                  <div className="absolute bottom-4 left-4 w-20 h-12 bg-white/25 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                    <div className="flex space-x-1">
-                      <div
-                        className="w-2 h-2 bg-white rounded-full animate-ping"
-                        style={{ animationDelay: "0s" }}
-                      ></div>
-                      <div
-                        className="w-2 h-2 bg-white/70 rounded-full animate-ping"
-                        style={{ animationDelay: "0.2s" }}
-                      ></div>
-                      <div
-                        className="w-2 h-2 bg-white/40 rounded-full animate-ping"
-                        style={{ animationDelay: "0.4s" }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  <div className="text-center text-white">
-                    <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-4 hover:scale-110 transition-transform duration-300">
-                      <svg
-                        className="w-10 h-10 text-white animate-pulse"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M13 10V3L4 14h7v7l9-11h-7z"
-                        />
-                      </svg>
-                    </div>
-                    <p className="text-white/80 text-sm">Modern Solutions</p>
-                  </div>
-                </div>
-              )}
-              {/* Floating accent elements */}
-              <div
-                className="absolute -top-4 -right-4 w-8 h-8 rounded-full shadow-lg"
-                style={{
-                  background: theme?.secondaryColor || "#666",
-                }}
-              ></div>
-              <div
-                className="absolute -bottom-4 -left-4 w-6 h-6 rounded-full shadow-lg"
-                style={{
-                  background: theme?.primaryColor || "#000",
-                }}
-              ></div>
-            </div>
+            {/* No CTA link per theme rule */}
           </div>
         </div>
       </div>

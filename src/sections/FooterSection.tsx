@@ -95,35 +95,42 @@ export default function FooterSection({
     <footer
       ref={footerRef}
       id="contact"
-      className="py-12 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden"
-      style={{
-        background: themeData
-          ? `linear-gradient(135deg, ${themeData.primaryColor}dd, ${themeData.secondaryColor}dd, #000000)`
-          : "#1f2937",
-      }}
+      className="relative py-20 sm:py-24 md:py-28 lg:py-32 overflow-hidden bg-[color:var(--color-primary-dark)] text-[color:var(--color-white)]"
     >
-      {/* Background decoration */}
-      <div
-        className="absolute top-0 left-0 w-96 h-96 opacity-5 rounded-full blur-3xl animate-pulse"
+      {/* Animated background similar to hero */}
+      <div className="bg-animated-hero opacity-40"></div>
+      <div className="absolute inset-0 hero-overlay"></div>
+      
+      {/* Abstract flowing shapes */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="abstract-shape abstract-shape-1 opacity-15" />
+        <div className="abstract-shape abstract-shape-2 opacity-10" />
+        <div className="abstract-shape abstract-shape-3 opacity-12" />
+        
+        {/* Soft gradient orbs */}
+        <div className="absolute -top-20 -left-16 w-[32rem] h-[32rem] rounded-full opacity-10 blur-3xl bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-secondary)]" />
+        <div className="absolute -bottom-24 -right-20 w-[28rem] h-[28rem] rounded-full opacity-8 blur-3xl bg-gradient-to-tr from-[var(--color-secondary)] to-[var(--color-accent)]" />
+        
+        {/* Subtle grid pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.02] [background-size:32px_32px] [mask-image:radial-gradient(circle_at_center,black_20%,transparent_100%)]"
         style={{
-          background: themeData
-            ? `radial-gradient(circle, ${themeData.primaryColor}40, transparent)`
-            : "rgba(255,255,255,0.1)",
-        }}
-      />
-      <div
-        className="absolute bottom-0 right-0 w-80 h-80 opacity-3 rounded-full blur-2xl animate-bounce"
-        style={{
-          background: themeData
-            ? `radial-gradient(circle, ${themeData.secondaryColor}40, transparent)`
-            : "rgba(255,255,255,0.05)",
-        }}
-      />
+            backgroundImage:
+              'linear-gradient(to right, color-mix(in srgb, var(--color-white) 8%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--color-white) 8%, transparent) 1px, transparent 1px)'
+          }}
+        />
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        {/* Logo + Business Info */}
-        <div className="flex flex-col lg:flex-row md:items-start justify-around gap-8 mb-12">
-          <div className="text-start flex flex-col">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-16 mb-16">
+          {/* Business Info Column */}
+          <div className="lg:col-span-1">
+            <div className="relative">
+              {/* Glow effect for business info */}
+              <div className="absolute -inset-4 rounded-2xl bg-gradient-to-r from-[var(--hero-accent-emerald)] to-[var(--hero-accent-purple)] opacity-10 blur-lg" />
+              
+              <div className="relative bg-gradient-to-br from-[color:var(--color-primary)] to-[color:var(--color-secondary)] rounded-2xl p-8 border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)]">
             {logoImage && (
               <div className="mb-6">
                 <Image
@@ -131,33 +138,31 @@ export default function FooterSection({
                   alt={`${businessName} logo`}
                   width={200}
                   height={64}
-                  className="h-16 w-auto mx-auto lg:mx-0 hover:scale-105 transition-transform duration-300"
+                      className="h-16 w-auto hover:scale-105 transition-transform duration-300"
                 />
               </div>
             )}
-            <h3 className="text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white mb-4 hover:scale-105 transition-transform duration-300">
+                
+                <h3 className="text-2xl md:text-3xl font-bold text-[color:var(--color-white)] mb-4 font-pirata">
               {businessName}
             </h3>
-            <h1>
-              {" "}
+                
               {businessDescription && (
-                <p className="text-lg text-white/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                  <p className="text-[color-mix(in_srgb,var(--color-white)_80%,transparent)] leading-relaxed mb-6">
                   {businessDescription}
                 </p>
               )}
-            </h1>
+                
             {/* Social Links */}
-            {businessData?.socialLinks &&
-              businessData.socialLinks.length > 0 && (
-                <div className="">
-                  <div className="flex space-x-4 mt-5">
+                {businessData?.socialLinks && businessData.socialLinks.length > 0 && (
+                  <div className="flex space-x-4">
                     {businessData.socialLinks.map((social, index) => {
                       const iconPath = getSocialIcon(social.platform);
                       return (
                         <a
                           key={index}
                           href={social.url}
-                          className="text-white/80 hover:text-white transition-colors p-3 rounded-full hover:bg-white/20 hover:scale-110 hover:shadow-lg transition-all duration-300"
+                          className="text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] hover:text-[var(--hero-accent-emerald)] transition-all duration-300 p-3 rounded-full hover:bg-[color-mix(in_srgb,var(--color-white)_5%,transparent)] hover:scale-110 hover:shadow-lg"
                           target="_blank"
                           rel="noopener noreferrer"
                           title={`Follow us on ${social.platform}`}
@@ -176,80 +181,127 @@ export default function FooterSection({
                         </a>
                       );
                     })}
-                  </div>
                 </div>
               )}
+                  </div>
+                </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-5">
-            <div className="">
-              <h3
-                className={`text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white md:text-center mb-8 transition-all duration-1000 ${
-                  footerVisible
-                    ? "opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-8"
-                }`}
-              >
+          {/* Quick Links Column */}
+          <div className="lg:col-span-1">
+            <div className="relative">
+              <div className="relative bg-gradient-to-br from-[color:var(--color-primary)] to-[color:var(--color-secondary)] rounded-2xl p-8 border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)]">
+                <h3 className="text-xl md:text-2xl font-bold text-[color:var(--color-white)] mb-6 font-pirata">
                 Quick Links
               </h3>
 
-              <div className="flex flex-col gap-2 md:items-center">
-                <Link href={"#home"}>Home</Link>
-                <Link href={"#about"}>About</Link>
-                <Link href={"#services"}>Services</Link>
-                <Link href={"#testimoinials"}>Testimonials</Link>
-                <Link href={"#contact"}>Contact</Link>
+                <div className="space-y-3">
+                  <Link 
+                    href="#home" 
+                    className="block text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] hover:text-[var(--hero-accent-emerald)] transition-colors duration-300 hover:translate-x-2 transform"
+                  >
+                    Home
+                  </Link>
+                  <Link 
+                    href="#about" 
+                    className="block text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] hover:text-[var(--hero-accent-emerald)] transition-colors duration-300 hover:translate-x-2 transform"
+                  >
+                    About
+                  </Link>
+                  <Link 
+                    href="#services" 
+                    className="block text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] hover:text-[var(--hero-accent-emerald)] transition-colors duration-300 hover:translate-x-2 transform"
+                  >
+                    Services
+                  </Link>
+                  <Link 
+                    href="#testimonials" 
+                    className="block text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] hover:text-[var(--hero-accent-emerald)] transition-colors duration-300 hover:translate-x-2 transform"
+                  >
+                    Testimonials
+                  </Link>
+                  <Link 
+                    href="#contact" 
+                    className="block text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] hover:text-[var(--hero-accent-emerald)] transition-colors duration-300 hover:translate-x-2 transform"
+                  >
+                    Contact
+                  </Link>
+                </div>
               </div>
             </div>
+          </div>
+
+          {/* Contact & Service Areas Column */}
+          <div className="lg:col-span-1">
+            <div className="space-y-6">
+              {/* Contact Info */}
+              <div className="relative">
+                <div className="relative bg-gradient-to-br from-[color:var(--color-primary)] to-[color:var(--color-secondary)] rounded-2xl p-8 border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)]">
+                  <h3 className="text-xl md:text-2xl font-bold text-[color:var(--color-white)] mb-6 font-pirata">
+                    Contact Us
+                  </h3>
+                  
+                  <div className="space-y-4">
+                    <div className="text-[color-mix(in_srgb,var(--color-white)_80%,transparent)]">
+                      <p className="font-semibold text-[color:var(--color-white)]">{businessName}</p>
+                    </div>
+                    {businessData?.email && (
+                      <div className="text-[color-mix(in_srgb,var(--color-white)_70%,transparent)]">
+                        <p className="text-sm">{businessData.email}</p>
+                      </div>
+                    )}
+                    {businessData?.phone && (
+                      <div className="text-[color-mix(in_srgb,var(--color-white)_70%,transparent)]">
+                        <p className="text-sm">{businessData.phone}</p>
+                      </div>
+                    )}
+                    {businessData?.address && (
+                      <div className="text-[color-mix(in_srgb,var(--color-white)_70%,transparent)]">
+                        <p className="text-sm">
+                          {businessData.address.street}<br />
+                          {businessData.address.city}, {businessData.address.state} {businessData.address.zipCode}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+              </div>
+            </div>
+
             {/* Service Areas */}
-            {businessData?.serviceAreas &&
-              businessData.serviceAreas.length > 0 && (
-                <div className="mb-12">
-                  <h3
-                    className={`text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white md:text-center mb-8 transition-all duration-1000 ${
-                      footerVisible
-                        ? "opacity-100 translate-y-0"
-                        : "opacity-0 translate-y-8"
-                    }`}
-                  >
+              {businessData?.serviceAreas && businessData.serviceAreas.length > 0 && (
+                <div className="relative">
+                  <div className="relative bg-gradient-to-br from-[color:var(--color-primary)] to-[color:var(--color-secondary)] rounded-2xl p-8 border border-[color-mix(in_srgb,var(--color-white)_8%,transparent)]">
+                    <h3 className="text-xl md:text-2xl font-bold text-[color:var(--color-white)] mb-6 font-pirata">
                     Service Areas
                   </h3>
+                    
+                    <div className="grid grid-cols-2 gap-2">
+                      {businessData.serviceAreas.map((area, index) => (
                   <div
-                    ref={serviceAreasRef}
-                    className="flex flex-col gap-4 md:items-center justify-center"
+                          key={index}
+                          className="text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] text-sm hover:text-[var(--hero-accent-emerald)] transition-colors duration-300"
                   >
-                    {businessData.serviceAreas.map((area, index) => (
-                      <div key={index}>{area.city}</div>
+                          {area.city}
+                        </div>
                     ))}
+                    </div>
                   </div>
                 </div>
               )}
-
-            <div className="flex flex-col gap-1 md:text-center">
-              <h3
-                className={`text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white text-center mb-8 transition-all duration-1000 ${
-                  footerVisible
-                    ? "opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-8"
-                }`}
-              >
-                Contact Us
-              </h3>
-              <h3 className="">{businessName}</h3>
-              <h3>{businessData?.email}</h3>
-              <h3>{businessData?.phone}</h3>
-              <h3>{businessData?.phone}</h3>
             </div>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="border-t border-white/20 pt-8">
+        {/* Copyright Section */}
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--hero-accent-emerald)] to-[var(--hero-accent-purple)] opacity-5 blur-sm" />
+          
+          <div className="relative border-t border-[color-mix(in_srgb,var(--color-white)_10%,transparent)] pt-8">
           <div className="text-center">
-            <p className="text-white/80 text-sm">
-              {copyright ||
-                `© ${new Date().getFullYear()} ${businessName}. All rights reserved.`}
+              <p className="text-[color-mix(in_srgb,var(--color-white)_60%,transparent)] text-sm">
+                {copyright || `© ${new Date().getFullYear()} ${businessName}. All rights reserved.`}
             </p>
+            </div>
           </div>
         </div>
       </div>

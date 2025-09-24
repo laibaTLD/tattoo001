@@ -41,50 +41,86 @@ export default function ServiceHighlightsSection({
   return (
     <section
       id="service-highlights"
-      className="py-16 sm:py-20 md:py-24 lg:py-32 bg-gray-50 relative overflow-hidden"
+      className="py-16 sm:py-20 md:py-24 lg:py-32 relative overflow-hidden"
+      style={{ background: 'var(--color-primary-dark)' }}
     >
-      {/* Animated Background Elements */}
+      {/* Animated theme gradient layer similar to Hero */}
+      <div className="bg-animated-hero"></div>
+      <div className="absolute inset-0 hero-overlay"></div>
+
+      {/* Animated Background Elements aligned with Hero theme */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full opacity-10 animate-pulse"
+        {/* Soft gradient orbs */}
+        <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full opacity-30 blur-2xl"
           style={{
-            background: `radial-gradient(circle, ${theme?.primaryColor || '#3b82f6'}, transparent)`
+            background: 'radial-gradient(circle, color-mix(in srgb, var(--color-secondary) 60%, transparent), transparent)'
           }}
         />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full opacity-10 animate-pulse"
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full opacity-25 blur-2xl"
           style={{
-            background: `radial-gradient(circle, ${theme?.secondaryColor || '#1d4ed8'}, transparent)`,
-            animationDelay: '2s'
+            background: 'radial-gradient(circle, color-mix(in srgb, var(--color-primary) 60%, transparent), transparent)',
+            animationDelay: '1.2s'
           }}
         />
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full opacity-5"
+        {/* Radial vignette and subtle grid */}
+        <div
+          className="absolute inset-0"
           style={{
-            background: `conic-gradient(from 0deg, ${theme?.primaryColor || '#3b82f6'}20, transparent, ${theme?.secondaryColor || '#1d4ed8'}20)`
+            background: 'radial-gradient(70% 70% at 50% 30%, color-mix(in srgb, var(--color-white) 10%, transparent) 0%, transparent 60%)'
           }}
         />
+        <div
+          className="absolute inset-0 opacity-[0.06] [background-size:36px_36px] [mask-image:radial-gradient(circle_at_center,black_60%,transparent_100%)]"
+          style={{
+            backgroundImage: 'linear-gradient(to right, color-mix(in srgb, var(--color-white) 18%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--color-white) 18%, transparent) 1px, transparent 1px)'
+          }}
+        />
+        {/* Floating particles */}
+        {Array.from({ length: 12 }).map((_, i) => (
+          <span
+            key={i}
+            className="absolute w-1.5 h-1.5 rounded-full animate-ping"
+          style={{
+              top: `${(i * 53) % 100}%`,
+              left: `${(i * 41) % 100}%`,
+              background: 'color-mix(in srgb, var(--color-white) 28%, transparent)',
+              animationDuration: `${2 + (i % 4)}s`,
+              animationDelay: `${(i % 6) * 0.25}s`,
+            }}
+          />
+        ))}
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Enhanced Header */}
-        <div className="text-center mb-16 lg:mb-20">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-6"
+        <div className="relative text-center mb-16 lg:mb-20">
+          {/* Rotating conic ring accent */}
+          <div
+            className="absolute left-1/2 -translate-x-1/2 -top-3 w-24 h-24 rounded-full animate-spin-slow"
             style={{
-              background: `linear-gradient(135deg, ${theme?.primaryColor || '#3b82f6'}, ${theme?.secondaryColor || '#1d4ed8'})`
+              background: 'conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--color-white) 18%, transparent), transparent)',
+              maskImage: 'radial-gradient(circle at center, transparent 55%, black 56%)',
+            }}
+          />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-6 relative"
+            style={{
+              background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))'
             }}
           >
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: 'var(--color-white)' }}>
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
           
           <h2
             ref={titleRef}
-            className={`text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-extrabold mb-6 transition-all duration-1000 bg-gradient-to-r bg-clip-text text-transparent ${
+            className={`hero-title hero-title-xl mb-6 transition-all duration-1000 bg-gradient-to-r bg-clip-text text-transparent font-pirata hero-gothic-title ${
               titleVisible
                 ? "opacity-100 translate-y-0"
                 : "opacity-0 translate-y-8"
             }`}
             style={{
-              backgroundImage: `linear-gradient(135deg, ${theme?.primaryColor || '#1f2937'}, ${theme?.secondaryColor || '#374151'})`
+              backgroundImage: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))'
             }}
           >
             {data.title}
@@ -92,23 +128,24 @@ export default function ServiceHighlightsSection({
           
           <div className="w-24 h-1 mx-auto mb-6 rounded-full"
             style={{
-              background: `linear-gradient(90deg, ${theme?.primaryColor || '#3b82f6'}, ${theme?.secondaryColor || '#1d4ed8'})`
+              background: 'linear-gradient(90deg, var(--color-primary), var(--color-secondary))'
             }}
           />
           
           <p
             ref={descRef}
-            className={`text-base sm:text-lg md:text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed transition-all duration-300 ${
+            className={`text-base sm:text-lg md:text-xl max-w-4xl mx-auto leading-relaxed transition-all duration-300 ${
               descVisible
                 ? "opacity-100 translate-y-0"
                 : "opacity-0 translate-y-8"
             }`}
+            style={{ color: 'color-mix(in srgb, var(--color-white) 82%, transparent)' }}
           >
             {data.description}
           </p>
         </div>
 
-        {/* Enhanced Service Highlights Grid */}
+        {/* Enhanced Service Highlights Grid with New Card Style */}
         <div
           ref={servicesRef}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10"
@@ -119,74 +156,109 @@ export default function ServiceHighlightsSection({
             return (
               <div
                 key={`service-${index}`}
-                className={`group relative bg-white rounded-3xl p-8 lg:p-10 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-4 hover:scale-105 border border-gray-100 ${
+                className={`group relative rounded-full p-5 transition-all duration-500 transform-gpu hover:-translate-y-1 hover:scale-[1.03] overflow-hidden flex flex-col justify-center items-center text-center mx-auto w-48 h-48 sm:w-56 sm:h-56 lg:w-64 lg:h-64 ${
                   visibleItems.includes(index)
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-12"
                 }`}
-              >
-                {/* Gradient Border Effect */}
-                <div className="absolute inset-0 rounded-3xl p-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   style={{
-                    background: `linear-gradient(135deg, ${theme?.primaryColor || '#3b82f6'}, ${theme?.secondaryColor || '#1d4ed8'})`
-                  }}
-                >
-                  <div className="bg-white rounded-3xl h-full w-full" />
-                </div>
+                  background: 'linear-gradient(145deg, color-mix(in srgb, var(--color-white) 8%, transparent), color-mix(in srgb, var(--color-white) 2%, transparent))',
+                  backdropFilter: 'blur(20px)',
+                  border: '1px solid color-mix(in srgb, var(--color-white) 15%, transparent)',
+                  boxShadow: '0 8px 32px color-mix(in srgb, var(--color-black) 25%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-white) 20%, transparent)'
+                }}
+              >
+                {/* Hero-style animated gradient background inside card */}
+                <div className="absolute inset-0 bg-animated-hero" />
+                <div className="absolute inset-0 hero-overlay" />
+                {/* Top accent line */}
+                <div 
+                  className="absolute top-0 left-0 right-0 h-0.5 opacity-60 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-secondary))' }}
+                />
+
+                 {/* Corner gradient accents matching Hero */}
+                 <div
+                   className="pointer-events-none absolute top-0 right-0 w-24 h-24 rounded-bl-[9999px] mix-blend-screen transition-all duration-300"
+                   style={{
+                     background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))',
+                     opacity: 0.65,
+                     filter: 'blur(12px)',
+                     zIndex: 2,
+                   }}
+                 />
+                 <div
+                   className="pointer-events-none absolute bottom-0 left-0 w-20 h-20 rounded-tr-[9999px] mix-blend-screen transition-all duration-300"
+                   style={{
+                     background: 'linear-gradient(135deg, var(--color-secondary), var(--color-primary))',
+                     opacity: 0.5,
+                     filter: 'blur(10px)',
+                     zIndex: 2,
+                   }}
+                 />
+
+                {/* Floating icon background */}
+                <div className="absolute top-4 right-4 w-8 h-8 rounded-lg opacity-20 group-hover:opacity-40 transition-opacity duration-300"
+                  style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))' }}
+                />
 
                 {/* Content */}
                 <div className="relative z-10">
-                  {/* Enhanced Number Display */}
-                  <div className="text-center mb-6">
-                    <div className="relative inline-block">
-                      <div
-                        className="w-24 h-24 mx-auto rounded-2xl flex flex-col items-center justify-center text-white mb-4 shadow-lg transform group-hover:rotate-6 transition-transform duration-300"
-                        style={{
-                          background: `linear-gradient(135deg, ${theme?.primaryColor || '#3b82f6'}, ${theme?.secondaryColor || '#1d4ed8'})`
-                        }}
+                   {/* Number Display - Minimalist Style */}
+                   <div className="mb-3">
+                     <div className="flex items-baseline justify-center space-x-1">
+                      <span 
+                         className="text-3xl sm:text-4xl font-black tracking-tight group-hover:scale-105 transition-transform duration-300"
+                        style={{ color: 'var(--color-white)' }}
                       >
-                        <span className="text-2xl font-black leading-none">
                           {value}
                         </span>
                         {suffix && (
-                          <span className="text-lg font-bold opacity-90">
+                        <span 
+                           className="text-xl sm:text-2xl font-bold opacity-80"
+                          style={{ color: 'color-mix(in srgb, var(--color-secondary) 80%, var(--color-white))' }}
+                        >
                             {suffix}
                           </span>
                         )}
                       </div>
                       
-                      {/* Floating particles effect */}
-                      <div className="absolute -top-2 -right-2 w-4 h-4 rounded-full opacity-60 animate-bounce"
-                        style={{
-                          background: theme?.primaryColor || '#3b82f6',
-                          animationDelay: `${index * 0.5}s`
-                        }}
-                      />
-                      <div className="absolute -bottom-2 -left-2 w-3 h-3 rounded-full opacity-40 animate-bounce"
-                        style={{
-                          background: theme?.secondaryColor || '#1d4ed8',
-                          animationDelay: `${index * 0.7}s`
-                        }}
-                      />
-                    </div>
+                    {/* Animated underline */}
+                     <div 
+                       className="w-0 group-hover:w-10 h-0.5 mt-2 rounded-full transition-all duration-500 mx-auto"
+                      style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-secondary))' }}
+                    />
                   </div>
 
-                  {/* Enhanced Service Name */}
-                  <h3 className="text-xl font-bold text-gray-900 text-center leading-tight group-hover:text-gray-700 transition-colors duration-300">
+                   {/* Service Name */}
+                   <h3 className="text-base sm:text-lg font-semibold leading-tight group-hover:translate-x-0 transition-transform duration-300 text-center"
+                    style={{ color: 'color-mix(in srgb, var(--color-white) 90%, transparent)' }}
+                  >
                     {service.name}
                   </h3>
                   
-                  {/* Subtle accent line */}
-                  <div className="w-12 h-0.5 mx-auto mt-4 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300"
+                  {/* Subtle arrow indicator */}
+                  <div className="mt-4 opacity-0 group-hover:opacity-60 transition-all duration-300 transform translate-x-0 group-hover:translate-x-1">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" 
+                      style={{ color: 'color-mix(in srgb, var(--color-secondary) 70%, var(--color-white))' }}>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </div>
+                </div>
+
+                 {/* Hover glow effect (under corner accents) */}
+                 <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-18 transition-opacity duration-300 pointer-events-none"
                     style={{
-                      background: `linear-gradient(90deg, ${theme?.primaryColor || '#3b82f6'}, ${theme?.secondaryColor || '#1d4ed8'})`
+                     background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))',
+                     filter: 'blur(20px)',
+                     transform: 'scale(1.08)',
+                     zIndex: 1,
                     }}
                   />
-                </div>
               </div>
             );
           }) : (
-            <div className="col-span-full text-center text-gray-500">
+            <div className="col-span-full text-center" style={{ color: 'color-mix(in srgb, var(--color-white) 60%, transparent)' }}>
               No service highlights available
             </div>
           )}
@@ -194,10 +266,12 @@ export default function ServiceHighlightsSection({
 
         {/* Bottom accent */}
         <div className="text-center mt-16">
-          <div className="inline-flex items-center space-x-2 text-gray-500">
-            <div className="w-8 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent" />
+          <div className="inline-flex items-center space-x-2"
+            style={{ color: 'color-mix(in srgb, var(--color-white) 65%, transparent)' }}
+          >
+            <div className="w-8 h-px" style={{ background: 'linear-gradient(to right, transparent, color-mix(in srgb, var(--color-white) 35%, transparent), transparent)' }} />
             <span className="text-sm font-medium">Excellence in Numbers</span>
-            <div className="w-8 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent" />
+            <div className="w-8 h-px" style={{ background: 'linear-gradient(to right, transparent, color-mix(in srgb, var(--color-white) 35%, transparent), transparent)' }} />
           </div>
         </div>
       </div>

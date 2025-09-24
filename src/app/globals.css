@@ -1,3 +1,5 @@
+/* Webfont: Pirata One for hero heading (must be first) */
+@import url('https://fonts.googleapis.com/css2?family=Pirata+One&display=swap');
 @import "tailwindcss";
 
 :root {
@@ -5,8 +7,11 @@
   --foreground: #171717;
 
   /* Base theme colors - will be dynamically set by Layout component */
-  --color-primary: #000000;
-  --color-secondary: #666666;
+  /* Reference gradient colors (tuned to match the video) */
+  --color-primary: #020202; /* deep black */
+  --color-secondary: #0b1420; /* muted deep blue */
+  --hero-accent-emerald: #00f2a6; /* teal/emerald glow */
+  --hero-accent-purple: #7c3aed; /* vivid purple */
 
   /* Dynamic color variations - will be set by Layout component */
   --color-primary-light: rgba(0, 0, 0, 0.1);
@@ -105,7 +110,51 @@ body {
 }
 
 .bg-gradient-hero {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 50%, var(--color-primary-light) 100%);
+  /* Dark diagonal with subtle teal bloom bottom-left */
+  background:
+    radial-gradient(40% 60% at 0% 100%, color-mix(in srgb, var(--hero-accent-emerald) 30%, transparent) 0%, transparent 70%),
+    linear-gradient(135deg, #000000 0%, var(--color-secondary) 55%, #0b0b0b 100%);
+}
+
+/* Animated fluid gradient using theme colors */
+/* Custom property to animate conic gradient angle for visible motion */
+@property --hero-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.bg-animated-hero {
+  position: absolute;
+  inset: 0;
+  --hero-angle: 0deg;
+  background:
+    radial-gradient(55% 70% at 10% 90%, color-mix(in srgb, var(--hero-accent-emerald) 18%, transparent) 0%, transparent 70%),
+    radial-gradient(45% 60% at 92% 12%, color-mix(in srgb, var(--hero-accent-purple) 16%, transparent) 0%, transparent 70%),
+    conic-gradient(from var(--hero-angle) at 50% 50%, var(--color-primary), var(--color-secondary), var(--color-primary-light), var(--color-secondary), var(--color-primary));
+  background-size: 260% 260%, 220% 220%, 200% 200%;
+  background-position: 0% 50%, 100% 50%, 50% 50%;
+  animation: heroGradientShift 12s ease-in-out infinite, heroAngle 18s linear infinite;
+  will-change: transform, background-position;
+}
+
+@keyframes heroGradientShift {
+  0%   { background-position: 0% 50%, 100% 50%, 50% 50%; transform: scale(1.02); }
+  25%  { background-position: 50% 100%, 70% 30%, 60% 40%; }
+  50%  { background-position: 100% 50%, 50% 0%, 40% 60%; transform: scale(1.06); }
+  75%  { background-position: 50% 0%, 30% 70%, 55% 45%; }
+  100% { background-position: 0% 50%, 100% 50%, 50% 50%; transform: scale(1.02); }
+}
+
+@keyframes heroAngle {
+  to { --hero-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-animated-hero {
+    animation: none;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  }
 }
 
 .bg-gradient-card {
@@ -123,6 +172,12 @@ body {
   line-height: 1.1;
   color: var(--color-white);
   margin-bottom: 1.5rem;
+  letter-spacing: 0.2px;
+}
+
+/* Extra-large responsive hero title sizing */
+.hero-title-xl {
+  font-size: clamp(3rem, 8vw, 6.5rem);
 }
 
 .hero-subtitle {
@@ -131,6 +186,49 @@ body {
 
 .hero-description {
   color: rgba(255, 255, 255, 0.8);
+}
+
+/* Gothic-inspired headline styles */
+.font-gothic {
+  /* Fallback stack approximating decorative gothic look if web fonts aren't loaded */
+  font-family: "UnifrakturCook", "Old English Text MT", "Cinzel Decorative", "IM Fell English SC", "Goudy Old Style", serif;
+}
+
+.hero-gothic-title {
+  color: var(--color-white);
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 8px 30px rgba(0,0,0,0.45);
+  -webkit-text-stroke: 0.4px rgba(0,0,0,0.25);
+}
+
+.hero-gothic-subtitle {
+  color: rgba(255,255,255,0.95);
+  letter-spacing: 0.4px;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+
+/* Pirata One font utility */
+.font-pirata {
+  font-family: 'Pirata One', cursive;
+  font-weight: 400;
+}
+
+/* Subtle animated text glow for hero */
+@keyframes textGlow {
+  0% { text-shadow: 0 0 0 rgba(0, 255, 200, 0), 0 0 0 rgba(124, 58, 237, 0); }
+  50% { text-shadow: 0 0 12px rgba(0, 255, 200, 0.25), 0 0 18px rgba(124, 58, 237, 0.18); }
+  100% { text-shadow: 0 0 0 rgba(0, 255, 200, 0), 0 0 0 rgba(124, 58, 237, 0); }
+}
+
+.animate-text-glow {
+  animation: textGlow 2.2s ease-in-out 0.2s both;
+}
+
+.hero-starburst {
+  display: inline-block;
+  margin-left: 0.5rem;
+  color: var(--hero-accent-emerald);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--hero-accent-emerald) 60%, transparent));
 }
 
 .hero-cta-button {
@@ -157,6 +255,45 @@ body {
 
 .hero-wave {
   color: var(--color-white);
+}
+
+/* Abstract flowing shapes for hero */
+.abstract-shape {
+  position: absolute;
+  filter: blur(60px);
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  border-radius: 60% 40% 60% 40% / 60% 40% 60% 40%;
+  animation: float 8s ease-in-out infinite;
+}
+
+.abstract-shape-1 {
+  top: -10%;
+  left: -10%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle at 30% 30%, #7c3aed 0%, transparent 60%),
+              radial-gradient(circle at 70% 70%, #06b6d4 0%, transparent 60%);
+}
+
+.abstract-shape-2 {
+  bottom: -15%;
+  right: -15%;
+  width: 45vw;
+  height: 45vw;
+  background: radial-gradient(circle at 70% 30%, #22c55e 0%, transparent 55%),
+              radial-gradient(circle at 20% 80%, #f59e0b 0%, transparent 55%);
+  animation-duration: 9s;
+}
+
+.abstract-shape-3 {
+  top: 20%;
+  right: 10%;
+  width: 28vw;
+  height: 28vw;
+  background: radial-gradient(circle at 50% 50%, #ef4444 0%, transparent 55%),
+              radial-gradient(circle at 80% 20%, #3b82f6 0%, transparent 55%);
+  animation-duration: 7s;
 }
 
 /* Footer styles */
@@ -305,16 +442,11 @@ body {
 }
 
 /* Custom animations */
+/* Hero text reveal tuned to match timing/easing */
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0% { opacity: 0; transform: translateY(26px) scale(0.98); filter: blur(2px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 
 @keyframes fadeInLeft {
@@ -389,7 +521,7 @@ body {
 
 /* Animation utility classes */
 .animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out;
+  animation: fadeInUp 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-fade-in-left {
@@ -430,6 +562,31 @@ body {
 
 .hover-glow:hover {
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+}
+
+/* Neon gradient outline pill button */
+.btn-neon-outline {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background:
+    linear-gradient(var(--background), var(--background)) padding-box,
+    linear-gradient(90deg, color-mix(in srgb, var(--hero-accent-emerald) 80%, #00ffd0), color-mix(in srgb, var(--hero-accent-emerald) 50%, #37fd8b)) border-box;
+  color: var(--color-white);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 0 rgba(0, 255, 200, 0), 0 0 0 rgba(0,0,0,0);
+  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease, background 200ms ease;
+}
+
+.btn-neon-outline:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(0, 255, 200, 0.3), 0 0 24px rgba(0, 255, 200, 0.15);
+}
+
+.btn-neon-outline:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 255, 200, 0.25);
 }
 
 /* Loading animation */
